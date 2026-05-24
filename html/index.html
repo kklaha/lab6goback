@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{if eq .Mode "login"}}Вход{{else if eq .Mode "edit"}}Редактирование{{else}}Регистрация{{end}}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-input: #0f3460;
+            --text-primary: #e6e6e6;
+            --text-secondary: #a0a0a0;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --success: #4ade80;
+            --error: #f87171;
+            --border: #2a2a4a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--bg-secondary);
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .form-group { margin-bottom: 24px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        label.required::after { content: " *"; color: var(--error); }
+
+        input[type="text"], input[type="tel"], input[type="email"], 
+        input[type="date"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .error-border { border-color: var(--error) !important; }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.875rem;
+            margin-top: 6px;
+            display: block;
+        }
+
+        .radio-group { display: flex; gap: 20px; flex-wrap: wrap; }
+        .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .radio-option input { width: auto; cursor: pointer; }
+
+        select[multiple] { min-height: 120px; padding: 8px; }
+        select[multiple] option { padding: 8px; background: var(--bg-input); }
+        
+        textarea { min-height: 100px; resize: vertical; }
+
+        .checkbox-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+        .checkbox-label input { margin-top: 4px; width: auto; }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button[type="submit"]:hover { background: var(--accent-hover); }
+
+        .hint { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+
+        .auth-links {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .auth-links a { color: var(--accent); text-decoration: none; }
+        .auth-links a:hover { text-decoration: underline; }
+
+        .success-box {
+            background: rgba(74, 222, 128, 0.15);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            color: var(--success);
+            text-align: center;
+        }
+        
+        .error-box {
+            background: rgba(248, 113, 113, 0.15);
+            border: 1px solid var(--error);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            color: var(--error);
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 20px 25px; }
+            .radio-group { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        {{if eq .Mode "edit"}}
+            <h1>Редактирование профиля</h1>
+            
+            {{if .Success}}
+                <div class="success-box">{{.Success}}</div>
+            {{end}}
+
+            <p style="text-align:center; margin-bottom:20px; color:var(--text-secondary)">
+                Вы вошли как: <span style="color:white">{{.Data.Login}}</span>
+            </p>
+
+            <form method="POST" action="">
+                <!-- Поля формы -->
+                <div class="form-group">
+                    <label for="fio" class="required">ФИО</label>
+                    <input type="text" id="fio" name="fio" value="{{.Data.FIO}}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="required">Телефон</label>
+                    <input type="tel" id="phone" name="phone" value="{{.Data.PhoneNumber}}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="required">E-mail</label>
+                    <input type="email" id="email" name="email" value="{{.Data.Email}}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="birthdate" class="required">Дата рождения</label>
+                    <input type="date" id="birthdate" name="birthdate" 
+                           value="{{if not .Data.Dateofb.IsZero}}{{.Data.Dateofb.Format "2006-01-02"}}{{end}}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Пол</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="male" {{if eq .Data.Gender "male"}}checked{{end}} required> Мужской
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="female" {{if eq .Data.Gender "female"}}checked{{end}} required> Женский
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="languages" class="required">Языки программирования</label>
+                    <select id="languages" name="languages" multiple required>
+                        <option value="Pascal" {{if contains .Data.Favlanguages "Pascal"}}selected{{end}}>Pascal</option>
+                        <option value="C" {{if contains .Data.Favlanguages "C"}}selected{{end}}>C</option>
+                        <option value="C++" {{if contains .Data.Favlanguages "C++"}}selected{{end}}>C++</option>
+                        <option value="JavaScript" {{if contains .Data.Favlanguages "JavaScript"}}selected{{end}}>JavaScript</option>
+                        <option value="Python" {{if contains .Data.Favlanguages "Python"}}selected{{end}}>Python</option>
+                        <option value="Java" {{if contains .Data.Favlanguages "Java"}}selected{{end}}>Java</option>
+                        <option value="Go" {{if contains .Data.Favlanguages "Go"}}selected{{end}}>Go</option>
+                    </select>
+                    <div class="hint">Ctrl/Cmd для выбора нескольких</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="biography">Биография</label>
+                    <textarea id="biography" name="biography">{{.Data.Biography}}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label required">
+                        <input type="checkbox" name="accepted" {{if .Data.Accepted}}checked{{end}} required>
+                        <span>Согласие на обработку данных</span>
+                    </label>
+                </div>
+
+                <button type="submit">💾 Сохранить изменения</button>
+            </form>
+
+            <div class="auth-links">
+                <a href="?action=logout">🚪 Выйти из аккаунта</a>
+            </div>
+
+
+        {{else if eq .Mode "login"}}
+            <h1>Вход в систему</h1>
+            
+            {{if .IsError}}
+                <div class="error-box">Неверный логин или пароль</div>
+            {{end}}
+
+            <form method="POST" action="">
+                <input type="hidden" name="action" value="login">
+                
+                <div class="form-group">
+                    <label for="login">Логин</label>
+                    <input type="text" id="login" name="login" placeholder="user_xxxxxx" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" placeholder="********" required>
+                </div>
+
+                <button type="submit">🔑 Войти</button>
+            </form>
+
+            <div class="auth-links">
+                Нет аккаунта? <a href="/">Зарегистрироваться</a>
+            </div>
+        {{else}}
+            <h1>Регистрация</h1>
+
+            {{if .Success}}
+                <div class="success-box">{{.Success}}</div>
+            {{end}}
+
+            <form method="POST" action="">
+                <div class="form-group">
+                    <label for="fio" class="required">ФИО</label>
+                    <input type="text" id="fio" name="fio" value="{{.Data.FIO}}" 
+                           class="{{if .Errors.fio}}error-border{{end}}" required>
+                    {{if .Errors.fio}}<div class="error-message">{{.Errors.fio}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="required">Телефон</label>
+                    <input type="tel" id="phone" name="phone" value="{{.Data.PhoneNumber}}" 
+                           class="{{if .Errors.phone}}error-border{{end}}" required>
+                    {{if .Errors.phone}}<div class="error-message">{{.Errors.phone}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="required">E-mail</label>
+                    <input type="email" id="email" name="email" value="{{.Data.Email}}" 
+                           class="{{if .Errors.email}}error-border{{end}}" required>
+                    {{if .Errors.email}}<div class="error-message">{{.Errors.email}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label for="birthdate" class="required">Дата рождения</label>
+                    <input type="date" id="birthdate" name="birthdate" 
+                           value="{{if not .Data.Dateofb.IsZero}}{{.Data.Dateofb.Format "2006-01-02"}}{{end}}"
+                           class="{{if .Errors.birthdate}}error-border{{end}}" required>
+                    {{if .Errors.birthdate}}<div class="error-message">{{.Errors.birthdate}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Пол</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="male" {{if eq .Data.Gender "male"}}checked{{end}} required> Мужской
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="female" {{if eq .Data.Gender "female"}}checked{{end}} required> Женский
+                        </label>
+                    </div>
+                    {{if .Errors.gender}}<div class="error-message">{{.Errors.gender}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label for="languages" class="required">Языки программирования</label>
+                    <select id="languages" name="languages" multiple 
+                            class="{{if .Errors.languages}}error-border{{end}}" required>
+                        <option value="Pascal" {{if contains .Data.Favlanguages "Pascal"}}selected{{end}}>Pascal</option>
+                        <option value="C" {{if contains .Data.Favlanguages "C"}}selected{{end}}>C</option>
+                        <option value="C++" {{if contains .Data.Favlanguages "C++"}}selected{{end}}>C++</option>
+                        <option value="JavaScript" {{if contains .Data.Favlanguages "JavaScript"}}selected{{end}}>JavaScript</option>
+                        <option value="Python" {{if contains .Data.Favlanguages "Python"}}selected{{end}}>Python</option>
+                        <option value="Java" {{if contains .Data.Favlanguages "Java"}}selected{{end}}>Java</option>
+                        <option value="Go" {{if contains .Data.Favlanguages "Go"}}selected{{end}}>Go</option>
+                    </select>
+                    {{if .Errors.languages}}<div class="error-message">{{.Errors.languages}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label for="biography">Биография</label>
+                    <textarea id="biography" name="biography" class="{{if .Errors.bio}}error-border{{end}}">{{.Data.Biography}}</textarea>
+                    {{if .Errors.bio}}<div class="error-message">{{.Errors.bio}}</div>{{end}}
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label required">
+                        <input type="checkbox" name="accepted" {{if .Data.Accepted}}checked{{end}} required>
+                        <span>Я ознакомлен(а) с условиями обработки персональных данных</span>
+                    </label>
+                    {{if .Errors.accepted}}<div class="error-message">{{.Errors.accepted}}</div>{{end}}
+                </div>
+
+                <button type="submit">📝 Зарегистрироваться</button>
+            </form>
+
+            <div class="auth-links">
+                Уже есть аккаунт? <a href="?action=login">Войти</a>
+            </div>
+        {{end}}
+
+    </div>
+</body>
+</html>
