@@ -46,8 +46,11 @@ func main() {
 	}
 	defer DB.Close()
 
-	http.HandleFunc("/", form.FormHandler(DB))
-	http.HandleFunc("/admin", form.AdminHandler(DB))
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/admin", form.AdminHandler(DB))
+	mux.HandleFunc("/lab6/cgi-bin/cookie.cgi/admin", form.AdminHandler(DB)) // На случай полного пути
+	mux.HandleFunc("/", form.FormHandler(DB))
 
 	if err := cgi.Serve(nil); err != nil {
 		fmt.Println("Status: 500 Internal Server Error")
